@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Информационная система "Выставки"</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+
+    <div class="container">
+        <h1>Панель управления выставками</h1>
+        
+        <div class="card">
+            <h3>Добавить новую выставку</h3>
+            <form id="exhibitionForm">
+                <input type="text" id="title" placeholder="Название выставки" required>
+                <input type="text" id="theme" placeholder="Тематика" required>
+                <input type="text" id="city" placeholder="Город проведения" required>
+                <input type="number" id="duration" placeholder="Продолжительность (дней)" required>
+                <button type="submit">Добавить</button>
+            </form>
+        </div>
+
+        <div class="card">
+            <h3>Текущие выставки</h3>
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Название</th>
+                        <th>Тематика</th>
+                        <th>Город</th>
+                        <th>Дней</th>
+                    </tr>
+                </thead>
+                <tbody id="exhibitionsTableBody">
+                    </tbody>
+            </table>
+        </div>
+    </div>
+
+    <script>
+        const API_URL = '/exhibitions/';
+
+        // Функция получения данных из API и вывода в таблицу
+        async function loadExhibitions() {
+            const response = await fetch(API_URL);
+            const data = await response.json();
+            
+            const tbody = document.getElementById('exhibitionsTableBody');
+            tbody.innerHTML = ''; // Очищаем таблицу
+            
+            data.forEach(exhibition => {
+                const row = `<tr>
+                    <td>${exhibition.id}</td>
+                    <td><strong>${exhibition.title}</strong></td>
+                    <td>${exhibition.theme}</td>
+                    <td>${exhibition.city}</td>
+                    <td>${exhibition.duration_days}</td>
+                </tr>`;
+                tbody.innerHTML += row;
+            });
+        }
+
+        // Отправка новой выставки через API
+        document.getElementById('exhibitionForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const payload = {
+                title: document.getElementById('title').value,
+                theme: document.getElementById('theme').value,
+                city: document.getElementById('city').value,
+                duration_days: parseInt(document.getElementById('duration').value)
+            };
+
+            const response = await fetch(API_URL, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            });
+
+            if (response.ok) {
+                document.getElementById('exhibitionForm').reset(); // Очистить форму
+                loadExhibitions(); // Обновить таблицу
+            }
+        });
+
+        // Загрузить данные при старте страницы
+        loadExhibitions();
+    </script>
+</body>
+</html>
