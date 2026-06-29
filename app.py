@@ -2,9 +2,9 @@ from flask import Flask, render_template
 from flask_restx import Api, Resource, fields
 
 app = Flask(__name__)
-app.json.ensure_ascii = False  # Чтобы русский язык отображался корректно
+app.json.ensure_ascii = False 
 
-# Маршрут для отображения красивого HTML-интерфейса
+# Путь к index.html
 @app.route('/')
 def index():
     return render_template('index.html')
@@ -15,10 +15,10 @@ api = Api(
     version='1.0', 
     title='API Веб-сервиса "Выставки"',
     description='Лабораторная работа №2.',
-    doc='/swagger/'  # Документация останется доступна по этому адресу
+    doc='/swagger/'
 )
 
-# --- Всё остальное API остаётся прежним ---
+# Всё остальное API остаётся прежним
 ns = api.namespace('exhibitions', description='Операции с выставками')
 
 exhibition_model = api.model('Exhibition', {
@@ -28,12 +28,11 @@ exhibition_model = api.model('Exhibition', {
     'city': fields.String(required=True),
     'duration_days': fields.Integer(required=True)
 })
-
+# Список для выстовок
 exhibitions_db = [
-    {'id': 1, 'title': 'Экспо-2026', 'theme': 'Инновации и ИИ', 'city': 'Томск', 'duration_days': 5},
-    {'id': 2, 'title': 'Арт-Пространство', 'theme': 'Современное искусство', 'city': 'Москва', 'duration_days': 14}
-]
 
+]
+# Добавление новой выставки
 @ns.route('/')
 class ExhibitionList(Resource):
     @ns.marshal_list_with(exhibition_model)
